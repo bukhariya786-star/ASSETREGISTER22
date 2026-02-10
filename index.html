@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bukhariya Assets - Two Column A4</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #0066cc;
+            --accent: #f4f9ff;
+            --danger: #d9534f;
+            --success: #28a745;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .search-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 550px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ced4da;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 12px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .btn-go { background: var(--secondary); }
+        .btn-new { background: var(--danger); }
+        .btn-save { 
+            background: var(--success); 
+            width: 100%; 
+            max-width: 600px; 
+            margin-bottom: 20px;
+            display: none; 
+        }
+
+        /* A4 Page Layout - Two Columns */
+        #a4-preview {
+            width: 210mm;
+            background: white;
+            display: none;
+            box-sizing: border-box;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .pdf-inner {
+            padding: 40px;
+        }
+
+        .header-main {
+            text-align: center;
+            border-bottom: 5px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header-main h1 { margin: 0; color: var(--primary); font-size: 30px; font-weight: 800; }
+        .header-main p { margin: 5px 0 0; color: #555; font-weight: 700; font-size: 16px; text-transform: uppercase; }
+
+        .asset-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Two Column Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .box-item {
+            background: var(--accent);
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1e3f8;
+            border-left: 6px solid var(--secondary);
+        }
+
+        .icon-circle {
+            width: 35px;
+            height: 35px;
+            background: white;
+            color: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .field-label { font-size: 9px; color: #666; font-weight: 800; text-transform: uppercase; line-height: 1.1; }
+        .field-val { font-size: 13px; color: var(--text); font-weight: 700; margin-top: 2px; }
+
+        .rem-section {
+            margin-top: 25px;
+            padding: 18px;
+            background: #fffafa;
+            border: 2px dashed #ffc1c1;
+            border-radius: 12px;
+        }
+
+        .rem-title { color: #b22222; font-weight: 800; font-size: 14px; margin-bottom: 5px; display: block; }
+        .rem-data { font-family: 'Manjari', sans-serif; font-size: 17px; color: #444; line-height: 1.5; }
+
+        .report-foot {
+            margin-top: 30px;
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #999;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 210mm) {
+            #a4-preview { width: 98%; max-width: 700px; }
+            /* Preview always stays 2-col to show exactly how it will download */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-card">
+        <h2 style="text-align: center; color: var(--primary); margin: 0 0 15px 0;">BUKHARIYA ASSET REGISTER</h2>
+        <input type="text" id="assetID" placeholder="Enter Asset ID...">
+        <div class="btns">
+            <button class="btn-go" onclick="getAssetData()"><i class="fas fa-search"></i> Search</button>
+            <button class="btn-new" onclick="location.reload()"><i class="fas fa-redo"></i> New</button>
+        </div>
+    </div>
+
+    <button id="imgDownBtn" class="btn-save" onclick="saveA4Image()">
+        <i class="fas fa-image"></i> Download One Page A4 Image
+    </button>
+
+    <div id="a4-preview">
+        <div class="pdf-inner" id="print-area">
+            <div class="header-main">
+                <h1>BUKHARIYA EDUCATIONAL CENTRE</h1>
+                <p>INSTITUTION ASSET REGISTER REPORT</p>
+            </div>
+
+            <div class="asset-bar">
+                <span id="out-AssetID" style="font-weight: 800; font-size: 18px;"></span>
+                <span id="out-Status" style="background: rgba(255,255,255,0.2); padding: 3px 12px; border-radius: 15px;"></span>
+            </div>
+
+            <div class="info-grid" id="out-Grid"></div>
+
+            <div class="rem-section">
+                <span class="rem-title"><i class="fas fa-comment-dots"></i> REMARKS</span>
+                <div class="rem-data" id="out-Remarks"></div>
+            </div>
+
+            <div class="report-foot">
+                <span>Official Asset Record</span>
+                <span id="out-DateTime"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sheetTsv = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQHQAEtX0eMrBK5qnGcdthpIWdIKlM4pcy0En0DhXhX1MRSBAML6t2c9r1V_7hQRAQHMVOMRRmTrDQc/pub?gid=459295878&single=true&output=tsv';
+
+        async function getAssetData() {
+            const query = document.getElementById('assetID').value.trim().toUpperCase();
+            if (!query) return;
+
+            try {
+                const response = await fetch(sheetTsv);
+                const text = await response.text();
+                const lines = text.split('\n').map(l => l.split('\t'));
+                const headers = lines[0].map(h => h.trim());
+                const match = lines.find(l => l[1] && l[1].trim().toUpperCase() === query);
+
+                if (match) {
+                    renderA4(headers, match);
+                } else {
+                    alert("ID not found!");
+                }
+            } catch (e) {
+                alert("Network Error!");
+            }
+        }
+
+        function renderA4(hdrs, row) {
+            const grid = document.getElementById('out-Grid');
+            grid.innerHTML = '';
+            
+            const iconMap = {
+                "Sl No": "hashtag", "Asset Name": "box", "Category": "tags", "Description": "file-alt",
+                "Quantity": "clone", "Purchase Date": "calendar", "Purchase Value": "wallet",
+                "Vendor": "store", "Invoice No": "receipt", "Warranty": "shield",
+                "Warranty Expiry": "clock", "Location": "map-pin", "Department": "building",
+                "Assigned To": "user", "Condition": "heart", "Depreciation %": "percentage",
+                "Current Value": "money-bill", "Last Service Date": "tools", "Next Service Date": "calendar-plus"
+            };
+
+            row.forEach((val, i) => {
+                const label = hdrs[i];
+                if (!label || ["Asset ID", "Status", "Remarks"].includes(label)) return;
+
+                const item = document.createElement('div');
+                item.className = 'box-item';
+                item.innerHTML = `
+                    <div class="icon-circle"><i class="fas fa-${iconMap[label] || 'circle'}"></i></div>
+                    <div style="display: flex; flex-direction: column;">
+                        <span class="field-label">${label}</span>
+                        <span class="field-val">${val || '---'}</span>
+                    </div>
+                `;
+                grid.appendChild(item);
+            });
+
+            document.getElementById('out-AssetID').innerText = "ASSET ID: " + row[1];
+            document.getElementById('out-Status').innerText = row[20] || "Active";
+            document.getElementById('out-Remarks').innerText = row[21] || "No Remarks Found";
+            document.getElementById('out-DateTime').innerText = "Reported: " + new Date().toLocaleString();
+
+            document.getElementById('a4-preview').style.display = 'block';
+            document.getElementById('imgDownBtn').style.display = 'block';
+            
+            window.scrollTo({ top: document.getElementById('a4-preview').offsetTop, behavior: 'smooth' });
+        }
+
+        function saveA4Image() {
+            const area = document.getElementById('print-area');
+            const id = document.getElementById('out-AssetID').innerText;
+            
+            html2canvas(area, { 
+                scale: 3, 
+                useCORS: true,
+                backgroundColor: "#ffffff"
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Asset_Details_${id.replace('ASSET ID: ', '')}.jpg`;
+                link.href = canvas.toDataURL("image/jpeg", 0.95);
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
